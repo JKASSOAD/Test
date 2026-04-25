@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Widiane Suite & Spa • Contrôle Recette</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    :root {
+      --jaune: #f5b042;
+      --jaune-hover: #e0a32c;
+      --noir: #1a1a1a;
+      --blanc: #ffffff;
+      --gris-clair: #f5f5f5;
+      --gris-moyen: #e0e0e0;
+      --rouge: #e74c3c;
+      --vert: #2ecc71;
+      --bleu: #3498db;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+    }
+
+    body {
+      background: var(--gris-clair);
+      color: var(--noir);
+      min-height: 100vh;
+    }
+
+    body.dark {
+      background: #121212;
+      color: #e9ecef;
+    }
+    body.dark .card,
+    body.dark .login-container,
+    body.dark .detail-card {
+      background: #1e1e1e;
+      border-color: #2c2c2c;
+    }
+    body.dark input,
+    body.dark select,
+    body.dark textarea {
+      background: #2a2a2a;
+      border-color: #444;
+      color: #e9ecef;
+    }
+    body.dark .list-item {
+      background: #2a2a2a;
+    }
+    body.dark .detail-row {
+      background: #2a2a2a;
+      border-color: #333;
+    }
+    body.dark .info-box {
+      background: #2a2a2a;
+    }
+
+    /* LOGIN */
+    .login-container {
+      max-width: 420px;
+      margin: 80px auto;
+      background: var(--blanc);
+      border-radius: 20px;
+      padding: 30px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+      text-align: center;
+    }
+    .login-container .logo {
+      font-size: 2.5rem;
+      color: var(--jaune);
+      margin-bottom: 5px;
+    }
+    .login-container h1 {
+      font-size: 1.4rem;
+      margin-bottom: 5px;
+      color: var(--noir);
+    }
+    body.dark .login-container h1 {
+      color: #fff;
+    }
+    .login-container .subtitle {
+      font-size: 0.85rem;
+      color: #777;
+      margin-bottom: 25px;
+    }
+    .login-container select,
+    .login-container input {
+      width: 100%;
+      padding: 12px 15px;
+      border: 2px solid var(--gris-moyen);
+      border-radius: 10px;
+      font-size: 1rem;
+      margin-bottom: 15px;
+      transition: 0.2s;
+    }
+    .login-container select:focus,
+    .login-container input:focus {
+      border-color: var(--jaune);
+      outline: none;
+    }
+    .btn {
+      width: 100%;
+      padding: 12px;
+      background: var(--jaune);
+      color: var(--noir);
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn:hover {
+      background: var(--jaune-hover);
+    }
+    .btn-sm {
+      width: auto;
+      padding: 8px 16px;
+      font-size: 0.9rem;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      transition: 0.2s;
+    }
+    .btn-dark {
+      background: var(--noir);
+      color: var(--jaune);
+    }
+    body.dark .btn-dark {
+      background: var(--jaune);
+      color: var(--noir);
+    }
+    .btn-red {
+      background: var(--rouge);
+      color: #fff;
+    }
+    .btn-green {
+      background: var(--vert);
+      color: #fff;
+    }
+    .btn-blue {
+      background: var(--bleu);
+      color: #fff;
+    }
+    .btn-red:hover,
+    .btn-green:hover,
+    .btn-blue:hover {
+      opacity: 0.85;
+    }
+    .error-msg {
+      color: var(--rouge);
+      font-weight: 600;
+      margin-top: 10px;
+      display: none;
+    }
+    .error-msg.show {
+      display: block;
+    }
+
+    /* DASHBOARD */
+    .dashboard {
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    .hidden {
+      display: none !important;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 15px;
+      margin-bottom: 20px;
+      background: var(--blanc);
+      padding: 20px 25px;
+      border-radius: 15px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    }
+    body.dark .header {
+      background: #1e1e1e;
+    }
+    .header-left h1 {
+      font-size: 1.5rem;
+      border-left: 5px solid var(--jaune);
+      padding-left: 15px;
+    }
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      background: var(--jaune);
+      color: var(--noir);
+      padding: 8px 18px;
+      border-radius: 20px;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+    .badge-admin {
+      background: var(--noir);
+      color: var(--jaune);
+    }
+    body.dark .badge-admin {
+      background: var(--jaune);
+      color: var(--noir);
+    }
+
+    /* Barre date */
+    .date-bar {
+      background: var(--blanc);
+      padding: 15px 20px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      flex-wrap: wrap;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    }
+    body.dark .date-bar {
+      background: #1e1e1e;
+    }
+    .date-bar input {
+      padding: 10px 15px;
+      border: 2px solid var(--gris-moyen);
+      border-radius: 10px;
+      font-size: 0.95rem;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--blanc);
+      border-radius: 15px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    }
+    .card h3 {
+      border-bottom: 2px solid var(--jaune);
+      padding-bottom: 10px;
+      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1.2rem;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 800px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+    .form-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .form-row input,
+    .form-row select {
+      flex: 1;
+      min-width: 100px;
+      padding: 10px;
+      border: 2px solid var(--gris-moyen);
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+    textarea {
+      width: 100%;
+      padding: 10px;
+      border: 2px solid var(--gris-moyen);
+      border-radius: 8px;
+      resize: vertical;
+      font-size: 0.9rem;
+    }
+
+    /* Liste items admin */
+    .list-item {
+      background: var(--gris-clair);
+      border-radius: 10px;
+      padding: 12px 15px;
+      margin: 8px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .total-tag {
+      background: var(--noir);
+      color: var(--jaune);
+      padding: 5px 12px;
+      border-radius: 15px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      white-space: nowrap;
+    }
+    body.dark .total-tag {
+      background: var(--jaune);
+      color: var(--noir);
+    }
+
+    /* TABLEAU CAISSIÈRE */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    th {
+      background: var(--jaune);
+      color: var(--noir);
+      padding: 10px 8px;
+      text-align: left;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    td {
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--gris-moyen);
+    }
+    tr:hover td {
+      background: rgba(245, 176, 66, 0.08);
+    }
+    .total-row td {
+      font-weight: 700;
+      background: rgba(245, 176, 66, 0.2);
+      border-top: 2px solid var(--jaune);
+    }
+    .table-container {
+      overflow-x: auto;
+      margin: 10px 0;
+    }
+    .statut {
+      padding: 6px 16px;
+      border-radius: 20px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      white-space: nowrap;
+    }
+    .statut-valide {
+      background: var(--vert);
+      color: #fff;
+    }
+    .statut-nonvalide {
+      background: var(--rouge);
+      color: #fff;
+    }
+    .statut-attente {
+      background: #f39c12;
+      color: #000;
+    }
+    .big-total {
+      text-align: center;
+      background: var(--jaune);
+      color: var(--noir);
+      padding: 15px;
+      border-radius: 12px;
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin: 15px 0;
+    }
+    .flex-center {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 15px;
+    }
+    .section-title {
+      background: var(--jaune);
+      color: var(--noir);
+      padding: 8px 15px;
+      border-radius: 8px;
+      font-weight: 700;
+      display: inline-block;
+      margin-bottom: 10px;
+    }
+    .empty-msg {
+      text-align: center;
+      padding: 20px;
+      opacity: 0.6;
+      font-style: italic;
+    }
+    .info-box {
+      background: var(--gris-clair);
+      padding: 15px;
+      border-radius: 10px;
+      margin: 10px 0;
+      border-left: 4px solid var(--jaune);
+    }
+
+    /* Footer */
+    .footer {
+      text-align: center;
+      padding: 20px;
+      opacity: 0.6;
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== LOGIN ==================== -->
+  <div id="loginPage" class="login-container">
+    <div class="logo">🏨</div>
+    <h1>WIDIANE SUITE & SPA</h1>
+    <p class="subtitle">Contrôle Recette • Passation Caisse</p>
+    <select id="userSelect">
+      <option value="">-- Sélectionner utilisateur --</option>
+      <option value="jaouad">Jaouad (Admin)</option>
+      <option value="bilal">Bilal (Caissière)</option>
+      <option value="soumia">Soumia (Caissière)</option>
+      <option value="fatimazahra">Fatimazahra (Caissière)</option>
+      <option value="oumaima">Oumaima (Caissière)</option>
+    </select>
+    <input type="password" id="passwordInput" placeholder="Mot de passe">
+    <button class="btn" id="loginBtn"><i class="fas fa-sign-in-alt"></i> Se connecter</button>
+    <p class="error-msg" id="loginError">Mot de passe incorrect</p>
+    <button class="btn btn-dark" id="darkToggleLogin" style="margin-top:10px;">
+      <i class="fas fa-moon"></i> Mode sombre
+    </button>
+  </div>
+
+  <!-- ==================== DASHBOARD ==================== -->
+  <div id="dashboardPage" class="dashboard hidden">
+    <div class="header">
+      <div class="header-left">
+        <h1>🏨 WIDIANE SUITE & SPA</h1>
+        <small style="opacity:0.7;">Contrôle Recette</small>
+      </div>
+      <div class="header-right">
+        <span class="badge" id="userBadge"></span>
+        <button class="btn btn-sm btn-dark" id="darkToggleDash">
+          <i class="fas fa-moon"></i>
+        </button>
+        <button class="btn btn-sm btn-red" id="logoutBtn">
+          <i class="fas fa-sign-out-alt"></i> Déconnexion
+        </button>
+      </div>
+    </div>
+
+    <div class="date-bar">
+      <label><strong>📅 Date :</strong></label>
+      <input type="date" id="dateSelect">
+      <span id="dateDisplay" style="font-weight:600;"></span>
+    </div>
+
+    <!-- SECTION ADMIN -->
+    <div id="adminSection" class="hidden">
+      <div class="grid-2">
+        <!-- GROUPES -->
+        <div class="card">
+          <h3><i class="fas fa-users"></i> Groupes</h3>
+          <div class="form-row">
+            <input type="text" id="nomGroupe" placeholder="Nom du groupe">
+            <input type="number" id="nbPersGroupe" placeholder="Nb personnes" min="1">
+          </div>
+          <div class="form-row">
+            <select id="pensionGroupe">
+              <option value="demi">Demi-pension</option>
+              <option value="complete">Pension complète</option>
+            </select>
+            <select id="repasGroupe">
+              <option value="petit_dej">Petit déjeuner</option>
+              <option value="dejeuner">Déjeuner</option>
+              <option value="diner">Dîner</option>
+              <option value="pause_cafe">Pause café</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <input type="number" id="prixGroupe" placeholder="Prix repas (MAD)" step="0.01">
+            <select id="pointVenteGroupe">
+              <option value="La veranda">La veranda</option>
+              <option value="Bistro du lac">Bistro du lac</option>
+              <option value="Safran">Safran</option>
+              <option value="Azawan">Azawan</option>
+              <option value="Mayda">Mayda</option>
+              <option value="Les gorege">Les gorege</option>
+              <option value="Salle seminaire">Salle seminaire</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <select id="boissonGroupe">
+              <option value="">-- Forfait boisson --</option>
+              <option value="Soft">Soft</option>
+              <option value="Alcool">Alcool</option>
+              <option value="Soft+Alcool">Soft + Alcool</option>
+            </select>
+            <input type="number" id="prixBoissonGroupe" placeholder="Prix boisson (MAD)" step="0.01">
+          </div>
+          <button class="btn btn-sm" id="addGroupeBtn"><i class="fas fa-plus"></i> Ajouter groupe</button>
+          <div id="listeGroupes"></div>
+          <div style="display:flex;justify-content:space-between;margin-top:10px;font-weight:700;">
+            <span>Total Groupes :</span>
+            <span class="total-tag" id="totalGroupes">0.00 MAD</span>
+          </div>
+        </div>
+
+        <!-- CHAMBRES -->
+        <div class="card">
+          <h3><i class="fas fa-bed"></i> Chambres</h3>
+          <div class="form-row">
+            <input type="text" id="numChambre" placeholder="N° chambre">
+            <input type="number" id="nbPersIndiv" placeholder="Nb personnes" min="1" value="1">
+          </div>
+          <div class="form-row">
+            <select id="pensionIndiv">
+              <option value="demi">Demi-pension</option>
+              <option value="complete">Pension complète</option>
+            </select>
+            <select id="repasIndiv">
+              <option value="petit_dej">Petit déjeuner</option>
+              <option value="dejeuner">Déjeuner</option>
+              <option value="diner">Dîner</option>
+              <option value="pause_cafe">Pause café</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <input type="number" id="prixIndiv" placeholder="Prix repas (MAD)" step="0.01">
+            <select id="pointVenteIndiv">
+              <option value="La veranda">La veranda</option>
+              <option value="Bistro du lac">Bistro du lac</option>
+              <option value="Safran">Safran</option>
+              <option value="Azawan">Azawan</option>
+              <option value="Mayda">Mayda</option>
+              <option value="Les gorege">Les gorege</option>
+              <option value="Salle seminaire">Salle seminaire</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <select id="boissonIndiv">
+              <option value="">-- Forfait boisson --</option>
+              <option value="Soft">Soft</option>
+              <option value="Alcool">Alcool</option>
+              <option value="Soft+Alcool">Soft + Alcool</option>
+            </select>
+            <input type="number" id="prixBoissonIndiv" placeholder="Prix boisson (MAD)" step="0.01">
+          </div>
+          <button class="btn btn-sm" id="addIndivBtn"><i class="fas fa-plus"></i> Ajouter chambre</button>
+          <div id="listeIndividuels"></div>
+          <div style="display:flex;justify-content:space-between;margin-top:10px;font-weight:700;">
+            <span>Total Chambres :</span>
+            <span class="total-tag" id="totalIndividuels">0.00 MAD</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- APPRÉCIATIONS -->
+      <div class="card">
+        <h3><i class="fas fa-star"></i> Appréciations & Arrivées</h3>
+        <div class="grid-2">
+          <div>
+            <label><strong>Appréciation individuelle :</strong></label>
+            <textarea id="appIndiv" rows="2" placeholder="Food & Beverage individuel..."></textarea>
+          </div>
+          <div>
+            <label><strong>Appréciation groupe :</strong></label>
+            <textarea id="appGroupe" rows="2" placeholder="Food & Beverage groupe..."></textarea>
+          </div>
+        </div>
+        <div style="margin-top:10px;">
+          <label><strong>🏨 Notes arrivées hôtel :</strong></label>
+          <textarea id="arriveesNotes" rows="2" placeholder="6 groupes, 12 chambres..."></textarea>
+        </div>
+      </div>
+
+      <div style="text-align:right;">
+        <button class="btn btn-dark" id="saveAdminBtn" style="width:auto;padding:12px 30px;">
+          <i class="fas fa-save"></i> Enregistrer la passation
+        </button>
+      </div>
+    </div>
+
+    <!-- SECTION CAISSIÈRE -->
+    <div id="caissiereSection" class="hidden">
+      <div id="caissiereContent"></div>
+    </div>
+
+    <div class="footer">
+      <p>© 2026 Hôtel Widiane Suite & Spa • Contrôle Recette</p>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      // ==================== CONFIGURATION UTILISATEURS ====================
+      const users = {
+        jaouad: { password: 'admin', role: 'admin', nom: 'Jaouad' },
+        bilal: { password: '12345', role: 'caissiere', nom: 'Bilal' },
+        soumia: { password: '12345', role: 'caissiere', nom: 'Soumia' },
+        fatimazahra: { password: '12345', role: 'caissiere', nom: 'Fatimazahra' },
+        oumaima: { password: '12345', role: 'caissiere', nom: 'Oumaima' }
+      };
+
+      let currentUser = null;
+      let currentDate = new Date().toISOString().split('T')[0];
+      
+      // État admin
+      let groupes = [];
+      let individus = [];
+
+      // ==================== DOM ELEMENTS ====================
+      const loginPage = document.getElementById('loginPage');
+      const dashboardPage = document.getElementById('dashboardPage');
+      const adminSection = document.getElementById('adminSection');
+      const caissiereSection = document.getElementById('caissiereSection');
+      const dateSelect = document.getElementById('dateSelect');
+      const dateDisplay = document.getElementById('dateDisplay');
+
+      dateSelect.value = currentDate;
+      dateDisplay.textContent = formatDate(currentDate);
+
+      // ==================== DARK MODE ====================
+      function toggleDark() {
+        document.body.classList.toggle('dark');
+        const isDark = document.body.classList.contains('dark');
+        document.querySelectorAll('#darkToggleLogin i, #darkToggleDash i').forEach(i => {
+          if (i) i.className = isDark ? 'fas fa-sun' : 'fas fa-moon';
+        });
+      }
+      document.getElementById('darkToggleLogin').addEventListener('click', toggleDark);
+      document.getElementById('darkToggleDash').addEventListener('click', toggleDark);
+
+      // ==================== LOGIN ====================
+      document.getElementById('loginBtn').addEventListener('click', () => {
+        const username = document.getElementById('userSelect').value;
+        const password = document.getElementById('passwordInput').value;
+        const errorEl = document.getElementById('loginError');
+
+        if (!username || !users[username]) {
+          errorEl.textContent = 'Veuillez sélectionner un utilisateur.';
+          errorEl.classList.add('show');
+          return;
+        }
+        if (password !== users[username].password) {
+          errorEl.textContent = 'Mot de passe incorrect.';
+          errorEl.classList.add('show');
+          return;
+        }
+
+        currentUser = users[username];
+        errorEl.classList.remove('show');
+        document.getElementById('passwordInput').value = '';
+        
+        loginPage.classList.add('hidden');
+        dashboardPage.classList.remove('hidden');
+        
+        document.getElementById('userBadge').textContent = '👤 ' + currentUser.nom + (currentUser.role === 'admin' ? ' (Admin)' : ' (Caissière)');
+        
+        if (currentUser.role === 'admin') {
+          adminSection.classList.remove('hidden');
+          caissiereSection.classList.add('hidden');
+          chargerDonneesAdmin();
+        } else {
+          adminSection.classList.add('hidden');
+          caissiereSection.classList.remove('hidden');
+          afficherPassationCaissiere();
+        }
+      });
+
+      document.getElementById('passwordInput').addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') document.getElementById('loginBtn').click();
+      });
+
+      // ==================== LOGOUT ====================
+      document.getElementById('logoutBtn').addEventListener('click', () => {
+        currentUser = null;
+        dashboardPage.classList.add('hidden');
+        loginPage.classList.remove('hidden');
+        adminSection.classList.add('hidden');
+        caissiereSection.classList.add('hidden');
+      });
+
+      // ==================== DATE ====================
+      dateSelect.addEventListener('change', () => {
+        currentDate = dateSelect.value;
+        dateDisplay.textContent = formatDate(currentDate);
+        if (currentUser?.role === 'admin') chargerDonneesAdmin();
+        else if (currentUser?.role === 'caissiere') afficherPassationCaissiere();
+      });
+
+      // ==================== UTILITAIRES ====================
+      function formatDate(d) {
+        if (!d) return '';
+        const p = d.split('-');
+        return p[2] + '/' + p[1] + '/' + p[0];
+      }
+
+      function formaterRepas(r) {
+        const m = { petit_dej: 'Petit déjeuner', dejeuner: 'Déjeuner', diner: 'Dîner', pause_cafe: 'Pause café' };
+        return m[r] || r;
+      }
+
+      function formaterPension(p) {
+        return p === 'demi' ? 'Demi-pension' : 'Pension complète';
+      }
+
+      function calculerTotal(nb, prixR, prixB) {
+        return (parseInt(nb) || 1) * ((parseFloat(prixR) || 0) + (parseFloat(prixB) || 0));
+      }
+
+      // ==================== ADMIN ====================
+      function chargerDonneesAdmin() {
+        const data = localStorage.getItem('passation_' + currentDate);
+        if (data) {
+          const p = JSON.parse(data);
+          groupes = p.groupes || [];
+          individus = p.individus || [];
+          document.getElementById('appIndiv').value = p.appreciationIndiv || '';
+          document.getElementById('appGroupe').value = p.appreciationGroupe || '';
+          document.getElementById('arriveesNotes').value = p.arriveesNotes || '';
+        } else {
+          groupes = [];
+          individus = [];
+          document.getElementById('appIndiv').value = '';
+          document.getElementById('appGroupe').value = '';
+          document.getElementById('arriveesNotes').value = '';
+        }
+        afficherGroupes();
+        afficherIndividus();
+      }
+
+      document.getElementById('addGroupeBtn').addEventListener('click', () => {
+        const nom = document.getElementById('nomGroupe').value.trim();
+        if (!nom) return alert('Nom du groupe requis');
+        const nb = parseInt(document.getElementById('nbPersGroupe').value) || 1;
+        const prixR = parseFloat(document.getElementById('prixGroupe').value) || 0;
+        const prixB = parseFloat(document.getElementById('prixBoissonGroupe').value) || 0;
+        groupes.push({
+          nom, nbPers: nb,
+          pension: document.getElementById('pensionGroupe').value,
+          repas: document.getElementById('repasGroupe').value,
+          prixRepas: prixR,
+          pointVente: document.getElementById('pointVenteGroupe').value,
+          boisson: document.getElementById('boissonGroupe').value || 'Aucun',
+          prixBoisson: prixB,
+          total: calculerTotal(nb, prixR, prixB)
+        });
+        afficherGroupes();
+        ['nomGroupe','nbPersGroupe','prixGroupe','prixBoissonGroupe'].forEach(id => document.getElementById(id).value = '');
+        document.getElementById('boissonGroupe').value = '';
+      });
+
+      document.getElementById('addIndivBtn').addEventListener('click', () => {
+        const ch = document.getElementById('numChambre').value.trim();
+        if (!ch) return alert('Numéro de chambre requis');
+        const nb = parseInt(document.getElementById('nbPersIndiv').value) || 1;
+        const prixR = parseFloat(document.getElementById('prixIndiv').value) || 0;
+        const prixB = parseFloat(document.getElementById('prixBoissonIndiv').value) || 0;
+        individus.push({
+          chambre: ch, nbPers: nb,
+          pension: document.getElementById('pensionIndiv').value,
+          repas: document.getElementById('repasIndiv').value,
+          prixRepas: prixR,
+          pointVente: document.getElementById('pointVenteIndiv').value,
+          boisson: document.getElementById('boissonIndiv').value || 'Aucun',
+          prixBoisson: prixB,
+          total: calculerTotal(nb, prixR, prixB)
+        });
+        afficherIndividus();
+        ['numChambre','prixIndiv','prixBoissonIndiv'].forEach(id => document.getElementById(id).value = '');
+        document.getElementById('boissonIndiv').value = '';
+      });
+
+      function afficherGroupes() {
+        const c = document.getElementById('listeGroupes');
+        c.innerHTML = '';
+        let s = 0;
+        groupes.forEach((g, i) => {
+          s += g.total;
+          c.innerHTML += `
+            <div class="list-item">
+              <div>
+                <strong>${g.nom}</strong> (${g.nbPers} pers.) • ${formaterPension(g.pension)} • ${formaterRepas(g.repas)}<br>
+                <small>📍 ${g.pointVente}</small>
+                ${g.boisson !== 'Aucun' ? ` | 🥂 ${g.boisson} ${g.prixBoisson.toFixed(2)} MAD` : ''}
+                <br><small>💵 Repas: ${g.prixRepas.toFixed(2)} MAD</small>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <span class="total-tag">💰 ${g.total.toFixed(2)} MAD</span>
+                <button class="btn btn-sm btn-red" onclick="window.delGroupe(${i})"><i class="fas fa-trash"></i></button>
+              </div>
+            </div>`;
+        });
+        document.getElementById('totalGroupes').textContent = s.toFixed(2) + ' MAD';
+      }
+
+      function afficherIndividus() {
+        const c = document.getElementById('listeIndividuels');
+        c.innerHTML = '';
+        let s = 0;
+        individus.forEach((ind, i) => {
+          s += ind.total;
+          c.innerHTML += `
+            <div class="list-item">
+              <div>
+                <strong>🚪 Ch. ${ind.chambre}</strong> (${ind.nbPers} pers.) • ${formaterPension(ind.pension)} • ${formaterRepas(ind.repas)}<br>
+                <small>📍 ${ind.pointVente}</small>
+                ${ind.boisson !== 'Aucun' ? ` | 🥂 ${ind.boisson} ${ind.prixBoisson.toFixed(2)} MAD` : ''}
+                <br><small>💵 Repas: ${ind.prixRepas.toFixed(2)} MAD</small>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <span class="total-tag">💰 ${ind.total.toFixed(2)} MAD</span>
+                <button class="btn btn-sm btn-red" onclick="window.delIndiv(${i})"><i class="fas fa-trash"></i></button>
+              </div>
+            </div>`;
+        });
+        document.getElementById('totalIndividuels').textContent = s.toFixed(2) + ' MAD';
+      }
+
+      window.delGroupe = (i) => { groupes.splice(i,1); afficherGroupes(); };
+      window.delIndiv = (i) => { individus.splice(i,1); afficherIndividus(); };
+
+      document.getElementById('saveAdminBtn').addEventListener('click', () => {
+        const passation = {
+          date: currentDate,
+          groupes,
+          individus,
+          appreciationIndiv: document.getElementById('appIndiv').value,
+          appreciationGroupe: document.getElementById('appGroupe').value,
+          arriveesNotes: document.getElementById('arriveesNotes').value,
+          totalGroupes: groupes.reduce((a,g) => a+g.total, 0),
+          totalIndividuels: individus.reduce((a,i) => a+i.total, 0),
+          statut: 'en_attente',
+          commentaireCaissiere: ''
+        };
+        localStorage.setItem('passation_' + currentDate, JSON.stringify(passation));
+        alert('✅ Passation du ' + formatDate(currentDate) + ' enregistrée avec succès !');
+      });
+
+      // ==================== CAISSIÈRE ====================
+      function afficherPassationCaissiere() {
+        const c = document.getElementById('caissiereContent');
+        const data = localStorage.getItem('passation_' + currentDate);
+        
+        if (!data) {
+          c.innerHTML = `
+            <div class="card" style="text-align:center;padding:40px;">
+              <i class="fas fa-calendar-times" style="font-size:3rem;color:var(--rouge);"></i>
+              <h3 style="color:var(--rouge);">Aucune passation trouvée</h3>
+              <p>Pour le <strong>${formatDate(currentDate)}</strong></p>
+              <p style="opacity:0.7;">L'administrateur n'a pas encore enregistré de passation pour cette date.</p>
+            </div>`;
+          return;
+        }
+
+        const p = JSON.parse(data);
+        
+        let statutClasse = 'statut-attente';
+        let statutTexte = '⏳ En attente';
+        if (p.statut === 'valide') { statutClasse = 'statut-valide'; statutTexte = '✅ Validé'; }
+        else if (p.statut === 'non_valide') { statutClasse = 'statut-nonvalide'; statutTexte = '❌ Non validé'; }
+
+        // Tableau des groupes
+        let groupesHTML = '';
+        if (p.groupes && p.groupes.length > 0) {
+          groupesHTML = `
+            <div class="table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Groupe</th>
+                    <th>Pers.</th>
+                    <th>Pension</th>
+                    <th>Repas</th>
+                    <th>Point vente</th>
+                    <th>Boisson</th>
+                    <th>Prix repas</th>
+                    <th>Prix boisson</th>
+                    <th>TOTAL</th>
+                  </tr>
+                </thead>
+                <tbody>`;
+          p.groupes.forEach(g => {
+            groupesHTML += `
+                  <tr>
+                    <td><strong>${g.nom}</strong></td>
+                    <td>${g.nbPers}</td>
+                    <td>${formaterPension(g.pension)}</td>
+                    <td>${formaterRepas(g.repas)}</td>
+                    <td>📍 ${g.pointVente}</td>
+                    <td>${g.boisson !== 'Aucun' ? '🥂 ' + g.boisson : '—'}</td>
+                    <td>${(g.prixRepas || 0).toFixed(2)} MAD</td>
+                    <td>${g.boisson !== 'Aucun' ? (g.prixBoisson || 0).toFixed(2) + ' MAD' : '—'}</td>
+                    <td><strong>${(g.total || 0).toFixed(2)} MAD</strong></td>
+                  </tr>`;
+          });
+          groupesHTML += `
+                  <tr class="total-row">
+                    <td colspan="8"><strong>TOTAL GROUPES</strong></td>
+                    <td><strong>${(p.totalGroupes || 0).toFixed(2)} MAD</strong></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>`;
+        } else {
+          groupesHTML = '<div class="empty-msg">Aucun groupe enregistré</div>';
+        }
+
+        // Tableau des chambres
+        let chambresHTML = '';
+        if (p.individus && p.individus.length > 0) {
+          chambresHTML = `
+            <div class="table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Chambre</th>
+                    <th>Pers.</th>
+                    <th>Pension</th>
+                    <th>Repas</th>
+                    <th>Point vente</th>
+                    <th>Boisson</th>
+                    <th>Prix repas</th>
+                    <th>Prix boisson</th>
+                    <th>TOTAL</th>
+                  </tr>
+                </thead>
+                <tbody>`;
+          p.individus.forEach(ind => {
+            chambresHTML += `
+                  <tr>
+                    <td><strong>🚪 ${ind.chambre}</strong></td>
+                    <td>${ind.nbPers}</td>
+                    <td>${formaterPension(ind.pension)}</td>
+                    <td>${formaterRepas(ind.repas)}</td>
+                    <td>📍 ${ind.pointVente}</td>
+                    <td>${ind.boisson !== 'Aucun' ? '🥂 ' + ind.boisson : '—'}</td>
+                    <td>${(ind.prixRepas || 0).toFixed(2)} MAD</td>
+                    <td>${ind.boisson !== 'Aucun' ? (ind.prixBoisson || 0).toFixed(2) + ' MAD' : '—'}</td>
+                    <td><strong>${(ind.total || 0).toFixed(2)} MAD</strong></td>
+                  </tr>`;
+          });
+          chambresHTML += `
+                  <tr class="total-row">
+                    <td colspan="8"><strong>TOTAL CHAMBRES</strong></td>
+                    <td><strong>${(p.totalIndividuels || 0).toFixed(2)} MAD</strong></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>`;
+        } else {
+          chambresHTML = '<div class="empty-msg">Aucune chambre enregistrée</div>';
+        }
+
+        const totalGeneral = (p.totalGroupes || 0) + (p.totalIndividuels || 0);
+
+        let html = `
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;">
+              <h3 style="margin:0;border:none;">📅 Passation du ${formatDate(currentDate)}</h3>
+              <span class="statut ${statutClasse}">${statutTexte}</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <span class="section-title"><i class="fas fa-users"></i> GROUPES</span>
+            ${groupesHTML}
+          </div>
+
+          <div class="card">
+            <span class="section-title"><i class="fas fa-bed"></i> CHAMBRES</span>
+            ${chambresHTML}
+          </div>
+
+          <div class="big-total">
+            💰 TOTAL GÉNÉRAL : ${totalGeneral.toFixed(2)} MAD
+          </div>
+
+          <div class="card">
+            <h3><i class="fas fa-star"></i> Appréciations & Arrivées</h3>
+            <div class="info-box">
+              <strong>👤 Appréciation individuelle :</strong>
+              <p>${p.appreciationIndiv || 'Aucune'}</p>
+            </div>
+            <div class="info-box">
+              <strong>👥 Appréciation groupe :</strong>
+              <p>${p.appreciationGroupe || 'Aucune'}</p>
+            </div>
+            <div class="info-box">
+              <strong>🏨 Note arrivées hôtel :</strong>
+              <p>${p.arriveesNotes || 'Aucune'}</p>
+            </div>
+          </div>`;
+
+        if (p.commentaireCaissiere) {
+          html += `
+            <div class="card" style="background:#fff3cd;border:2px solid #f39c12;">
+              <strong>💬 Commentaire :</strong> ${p.commentaireCaissiere}
+            </div>`;
+        }
+
+        html += `
+          <div class="flex-center">
+            <button class="btn btn-sm btn-green" id="validerBtn"><i class="fas fa-check-circle"></i> ✅ Valider</button>
+            <button class="btn btn-sm btn-red" id="nonValiderBtn"><i class="fas fa-times-circle"></i> ❌ Non valider</button>
+            <button class="btn btn-sm btn-blue" id="commentBtn"><i class="fas fa-comment"></i> 💬 Commentaire</button>
+          </div>
+          <div id="commentBox" class="hidden" style="margin-top:10px;">
+            <textarea id="commentInput" rows="2" placeholder="Votre commentaire..."></textarea>
+            <button class="btn btn-sm" id="sendCommentBtn" style="margin-top:5px;background:var(--jaune);">Envoyer</button>
+          </div>`;
+
+        c.innerHTML = html;
+
+        document.getElementById('validerBtn').addEventListener('click', () => {
+          p.statut = 'valide';
+          localStorage.setItem('passation_' + currentDate, JSON.stringify(p));
+          afficherPassationCaissiere();
+        });
+        document.getElementById('nonValiderBtn').addEventListener('click', () => {
+          p.statut = 'non_valide';
+          localStorage.setItem('passation_' + currentDate, JSON.stringify(p));
+          afficherPassationCaissiere();
+        });
+        document.getElementById('commentBtn').addEventListener('click', () => {
+          document.getElementById('commentBox').classList.toggle('hidden');
+        });
+        document.getElementById('sendCommentBtn').addEventListener('click', () => {
+          p.commentaireCaissiere = document.getElementById('commentInput').value;
+          localStorage.setItem('passation_' + currentDate, JSON.stringify(p));
+          afficherPassationCaissiere();
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
